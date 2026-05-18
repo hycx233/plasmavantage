@@ -45,6 +45,8 @@ Please open an issue if you can toggle options using legion_gui/_cli but not wit
 - [X] Ukrainian (by cappelikan)
 - [X] Russian (by ThisUsernameHasBeenTaken)
 - [X] Greek (by Apostolos Katranitsas)
+- [X] Chinese (by Biaogo)
+- [X] Spanish (by Javier López)
 
 If you wish to contribute your own, send your `language.po` made from `translate/template.pot` via a merge request or an issue.
 

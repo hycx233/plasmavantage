@@ -1,0 +1,180 @@
+# Translation of plasmavantage in LANGUAGE
+# Copyright (C) 2024
+# This file is distributed under the same license as the plasmavantage package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: plasmavantage\n"
+"Report-Msgid-Bugs-To: https://www.gitlab.com/Scias/plasmavantage\n"
+"POT-Creation-Date: 2024-05-03 23:03+0200\n"
+"PO-Revision-Date: 2024-11-28 20:46+ZONE\n"
+"Last-Translator: manolo_rama <>\n"
+"Language-Team: Spanish <>\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "REBOOT"
+msgstr "REINICIAR"
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "PENDING"
+msgstr "PENDIENTE"
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "INACTIVE"
+msgstr "INACTIVO"
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "ACTIVE"
+msgstr "ACTIVO"
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "N/A"
+msgstr "N/A"
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "Reboot now"
+msgstr "Reiniciar ahora"
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "PlasmaVanced"
+msgstr "PlasmaVanced"
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "disabled"
+msgstr "deshabilitado"
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "enabled"
+msgstr "habilitado"
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "</b> will be <b>"
+msgstr "</b> será <b>"
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "</b> after the next reboot."
+msgstr "</b> después del siguiente reinicio."
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "</b> is now <b>"
+msgstr "</b> está ahora <b>"
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "Reboot required"
+msgstr "Reinicio requerido"
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "The system needs to be restarted for this setting to take effect, do you want to reboot now?"
+msgstr "El sistema necesita ser reiniciado para que esta configuración tenga efecto, ¿Quieres reiniciar ahora?"
+
+#: ../contents/ui/VantageManager.qml
+msgid "Fn lock"
+msgstr "Bloqueo Fn"
+
+#: ../contents/ui/VantageManager.qml
+msgid "Access multimedia keys without holding Fn"
+msgstr "Acceso a las teclas multimedia sin mantener Fn"
+
+#: ../contents/ui/VantageManager.qml
+msgid "When enabled, the multimedia functions will be accessible without having to hold the Fn key."
+msgstr "Cuando esté habilitado, las funciones multimedia serán accesibles sin tener que mantener la tecla Fn"
+
+#: ../contents/ui/VantageManager.qml
+msgid "Super key"
+msgstr "Tecla Super"
+
+#: ../contents/ui/VantageManager.qml
+msgid "Enables the Super/Windows key"
+msgstr "Habilita la tecla Super/Windows"
+
+#: ../contents/ui/VantageManager.qml
+msgid "Whether to enable or not the Super (Windows) key."
+msgstr "Si habilitar o no la tecla Super (Windows)"
+
+#: ../contents/ui/VantageManager.qml
+msgid "Touchpad"
+msgstr "Panel táctil"
+
+#: ../contents/ui/VantageManager.qml
+msgid "Enables the laptop's touchpad"
+msgstr "Habilita el panel táctil del portátil"
+
+#: ../contents/ui/VantageManager.qml
+msgid "Whether to enable or not the laptop's touchpad."
+msgstr "Si habilitar o no el panel táctil del portátil"
+
+#: ../contents/ui/VantageManager.qml
+msgid "Battery conservation mode"
+msgstr "Modo de conservación de batería"
+
+#: ../contents/ui/VantageManager.qml
+msgid "Limits the charge of the battery to extend its lifespan"
+msgstr "Limita la carga de la batería para extender su vida útil"
+
+#: ../contents/ui/VantageManager.qml
+msgid "When enabled, the battery will not charge above a certain value (usually around 50-70%) in order to extend its lifespan."
+msgstr "Cuando esté habilitado, la batería no se cargará por encima de cierto valor (generalmente entre el 50-70%) para prolongar su vida útil"
+
+#: ../contents/ui/VantageManager.qml
+msgid "Battery fast charge mode"
+msgstr "Modo de carga rápida de batería"
+
+#: ../contents/ui/VantageManager.qml
+msgid "Allows the battery to charge faster"
+msgstr "Permite que la batería se cargue mas rápido"
+
+#: ../contents/ui/VantageManager.qml
+msgid "When enabled, allows the battery to charge faster at the cost of its lifespan."
+msgstr "Cuando esté habilitado, permite que la batería se cargue mas rápido a costa de su vida útil"
+
+#: ../contents/ui/VantageManager.qml
+msgid "Always On USB"
+msgstr "USB siempre encendido"
+
+#: ../contents/ui/VantageManager.qml
+msgid "Keeps the USB ports always powered on"
+msgstr "Mantiene los puertos USB siempre encendidos"
+
+#: ../contents/ui/VantageManager.qml
+msgid "Keeps the USB ports powered on even if the laptop is suspended."
+msgstr "Mantiene los puertos USB encendidos incluso si el portátil está en suspensión"
+
+#: ../contents/ui/VantageManager.qml
+msgid "Display Overdrive"
+msgstr "Display Overdrive"
+
+#: ../contents/ui/VantageManager.qml
+msgid "Reduces the laptop's display latency"
+msgstr "Reduce la latencia de la pantalla del portátil"
+
+#: ../contents/ui/VantageManager.qml
+msgid ""
+"Reduces the display latency in order to limit ghosting and trailing images.\n"
+"Increases power consumption and may introduce other graphical defects."
+msgstr ""
+"Reduce la latencia de la pantalla para limitar el ghosting y las trailing images.\n"
+"Incrementa el consumo de energía y puede provocar otros defectos gráficos."
+
+#: ../contents/ui/VantageManager.qml
+msgid "Hybrid graphics mode"
+msgstr "Modo gráfico híbrido"
+
+#: ../contents/ui/VantageManager.qml
+msgid "Enables the laptop's integrated graphics"
+msgstr "Habilita los gráficos integrados del portátil"
+
+#: ../contents/ui/VantageManager.qml
+msgid ""
+"Enables the processor's integrated graphics.\n"
+"Decreases power consumption by allowing the dedicated GPU to power down and work only when necessary but slighty decreases performance.\n"
+"Reboot is required to apply the change."
+msgstr ""
+"Habilita los gráficos integrados del procesador.\n"
+"Reduce el consumo de energía permitiendo que la GPU dedicada se apague y funcione únicamente cuando sea necesario pero reduciendo ligeramente el rendimiento.\n"
+"Se requiere reiniciar para aplicar el cambio"
