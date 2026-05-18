@@ -10,7 +10,7 @@ import org.kde.plasma.plasma5support as Plasma5Support
 Item {
     readonly property string sudoPrefix: "pkexec sh -c "
     readonly property string ideapadModPath: "/sys/bus/platform/drivers/ideapad_acpi/VPC2004:00/"
-    readonly property string legionModPath: "/sys/bus/platform/drivers/legion/PNP0C09:00/"
+    property string legionModPath: "/sys/bus/platform/drivers/legion/"
     readonly property string ylogoLedPath: "/sys/class/leds/platform::ylogo/brightness/"
     readonly property string ioportLedPath: "/sys/class/leds/platform::ioport/brightness/"
 
@@ -80,6 +80,16 @@ Item {
     function initialize() {
         // TODO: Check for module path existing and skip if they aren't loaded'
         alog("Initialization...")
+        checkAndBuild()
+    }
+
+    function checkAndBuild() {
+        alog("Checking kernel version...")
+        executable.exec("uname -r")
+    }
+
+    function firstBuild() {
+        alog("Set legion module path:" + legionModPath)
         for (let c of vantageControls) {
             vantageModel.append({
                 "name" : c.name,
@@ -129,6 +139,18 @@ Item {
             if (stderr) alog("ERROR: " + stderr)
 
             disconnectSource(cmd)
+
+            // Workaround to set the correct module path on kernel >= 7.x
+            if (cmd.startsWith("uname")) {
+                if (stdout.startsWith("7")) {
+                    legionModPath += "legion/"
+                }
+                else {
+                    legionModPath += "PNP0C09:00/"
+                }
+                firstBuild()
+                return
+            }
 
             let index
             for (index = 0; index < vantageModel.count; index++) {
