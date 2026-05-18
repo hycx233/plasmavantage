@@ -1,0 +1,180 @@
+# Translation of plasmavantage in el
+# Copyright (C) 2024
+# This file is distributed under the same license as the plasmavantage package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: plasmavantage\n"
+"Report-Msgid-Bugs-To: https://www.gitlab.com/Scias/plasmavantage\n"
+"POT-Creation-Date: 2024-05-03 23:03+0200\n"
+"PO-Revision-Date: 2026-03-14 18:26+EET\n"
+"Last-Translator: Apostolos Katranitsas <akatran@gmaill.com>\n"
+"Language-Team: \n"
+"Language: el\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "REBOOT"
+msgstr "ΕΠΑΝΕΚΚΙΝΗΣΗ"
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "PENDING"
+msgstr "ΣΕ ΑΝΑΜΟΝΗ"
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "INACTIVE"
+msgstr "ΑΝΕΝΕΡΓΟ"
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "ACTIVE"
+msgstr "ΕΝΕΡΓΟ"
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "N/A"
+msgstr "N/A"
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "Reboot now"
+msgstr "Επανεκκίνηση τώρα"
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "PlasmaVanced"
+msgstr "PlasmaVanced"
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "disabled"
+msgstr "απενεργοποιημένο"
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "enabled"
+msgstr "ενεργοποιημένο"
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "</b> will be <b>"
+msgstr "</b> θα είναι <b>"
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "</b> after the next reboot."
+msgstr "</b> μετά την επόμενη επανεκκίνηση."
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "</b> is now <b>"
+msgstr "</b> είναι τώρα <b>"
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "Reboot required"
+msgstr "Απαιτείται επανεκκίνηση"
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "The system needs to be restarted for this setting to take effect, do you want to reboot now?"
+msgstr "Το σύστημα πρέπει να επανεκκινηθεί για να εφαρμοστεί αυτή η ρύθμιση. Θέλετε να κάνετε επανεκκίνηση τώρα;"
+
+#: ../contents/ui/VantageManager.qml
+msgid "Fn lock"
+msgstr "Κλείδωμα Fn"
+
+#: ../contents/ui/VantageManager.qml
+msgid "Access multimedia keys without holding Fn"
+msgstr "Πρόσβαση στα πλήκτρα πολυμέσων χωρίς το πλήκτρο Fn"
+
+#: ../contents/ui/VantageManager.qml
+msgid "When enabled, the multimedia functions will be accessible without having to hold the Fn key."
+msgstr "Όταν είναι ενεργοποιημένο, οι λειτουργίες πολυμέσων θα είναι προσβάσιμες χωρίς να χρειάζεται να κρατάτε πατημένο το πλήκτρο Fn."
+
+#: ../contents/ui/VantageManager.qml
+msgid "Super key"
+msgstr "Πλήκτρο Super"
+
+#: ../contents/ui/VantageManager.qml
+msgid "Enables the Super/Windows key"
+msgstr "Ενεργοποιεί το πλήκτρο Super/Windows"
+
+#: ../contents/ui/VantageManager.qml
+msgid "Whether to enable or not the Super (Windows) key."
+msgstr "Επιλογή ενεργοποίησης ή απενεργοποίησης του πλήκτρου Super (Windows)."
+
+#: ../contents/ui/VantageManager.qml
+msgid "Touchpad"
+msgstr "Touchpad"
+
+#: ../contents/ui/VantageManager.qml
+msgid "Enables the laptop's touchpad"
+msgstr "Ενεργοποιεί το touchpad του φορητού υπολογιστή"
+
+#: ../contents/ui/VantageManager.qml
+msgid "Whether to enable or not the laptop's touchpad."
+msgstr "Επιλογή ενεργοποίησης ή απενεργοποίησης του touchpad του φορητού υπολογιστή."
+
+#: ../contents/ui/VantageManager.qml
+msgid "Battery conservation mode"
+msgstr "Λειτουργία εξοικονόμησης ζωής μπαταρίας"
+
+#: ../contents/ui/VantageManager.qml
+msgid "Limits the charge of the battery to extend its lifespan"
+msgstr "Περιορίζει τη φόρτιση της μπαταρίας για να επεκτείνει τη διάρκεια ζωής της"
+
+#: ../contents/ui/VantageManager.qml
+msgid "When enabled, the battery will not charge above a certain value (usually around 50-70%) in order to extend its lifespan."
+msgstr "Όταν είναι ενεργοποιημένο, η μπαταρία δεν θα φορτίζεται πάνω από μια συγκεκριμένη τιμή (συνήθως περίπου 50-70%) προκειμένου να παρατείνεται η διάρκεια ζωής της."
+
+#: ../contents/ui/VantageManager.qml
+msgid "Battery fast charge mode"
+msgstr "Λειτουργία γρήγορης φόρτισης μπαταρίας"
+
+#: ../contents/ui/VantageManager.qml
+msgid "Allows the battery to charge faster"
+msgstr "Επιτρέπει στη μπαταρία να φορτίζει πιο γρήγορα"
+
+#: ../contents/ui/VantageManager.qml
+msgid "When enabled, allows the battery to charge faster at the cost of its lifespan."
+msgstr "Όταν είναι ενεργοποιημένο, επιτρέπει στη μπαταρία να φορτίζει πιο γρήγορα εις βάρος της διάρκειας ζωής της."
+
+#: ../contents/ui/VantageManager.qml
+msgid "Always On USB"
+msgstr "USB πάντα ενεργό"
+
+#: ../contents/ui/VantageManager.qml
+msgid "Keeps the USB ports always powered on"
+msgstr "Διατηρεί τις θύρες USB πάντα με ρεύμα"
+
+#: ../contents/ui/VantageManager.qml
+msgid "Keeps the USB ports powered on even if the laptop is suspended."
+msgstr "Διατηρεί τις θύρες USB πάντα με ρεύμα ακόμα και αν ο φορητός υπολογιστής είναι σε αναστολή."
+
+#: ../contents/ui/VantageManager.qml
+msgid "Display Overdrive"
+msgstr "Overdrive οθόνης"
+
+#: ../contents/ui/VantageManager.qml
+msgid "Reduces the laptop's display latency"
+msgstr "Μειώνει την καθυστέρηση της οθόνης του φορητού υπολογιστή"
+
+#: ../contents/ui/VantageManager.qml
+msgid ""
+"Reduces the display latency in order to limit ghosting and trailing images.\n"
+"Increases power consumption and may introduce other graphical defects."
+msgstr ""
+"Μειώνει την καθυστέρηση της οθόνης για να περιορίσει τα φαινόμενα ghosting και παραμένων εικόνων.\n"
+"Αυξάνει την κατανάλωση ενέργειας και ενδέχεται να προκαλέσει άλλα γραφικά ελαττώματα."
+
+#: ../contents/ui/VantageManager.qml
+msgid "Hybrid graphics mode"
+msgstr "Υβριδική λειτουργία καρτών γραφικών"
+
+#: ../contents/ui/VantageManager.qml
+msgid "Enables the laptop's integrated graphics"
+msgstr "Ενεργοποιεί την ενσωματωμένη κάρτα γραφικών του φορητού υπολογιστή"
+
+#: ../contents/ui/VantageManager.qml
+msgid ""
+"Enables the processor's integrated graphics.\n"
+"Decreases power consumption by allowing the dedicated GPU to power down and work only when necessary but slighty decreases performance.\n"
+"Reboot is required to apply the change."
+msgstr ""
+"Ενεργοποιεί την ενσωματωμένη κάρτα γραφικών του επεξεργαστή.\n"
+"Μειώνει την κατανάλωση ενέργειας επιτρέποντας στην αποκλειστική GPU να απενεργοποιείται και να λειτουργεί μόνο όταν είναι απαραίτητο, αλλά ελαφρώς μειώνει την απόδοση.\n"
+"Απαιτείται επανεκκίνηση για την εφαρμογή της αλλαγής.
