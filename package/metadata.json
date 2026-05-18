@@ -2,7 +2,7 @@
     "KPlugin": {
         "Authors": [
             {
-                "Email": "khirac@proton.me",
+                "Email": "scias-dev@mailo.com",
                 "Name": "Scias"
             }
         ],
@@ -16,7 +16,7 @@
         "Name[fr]": "PlasmaVantage",
         "Name[it]": "PlasmaVantage",
         "EnabledByDefault": true,
-        "Version": "0.29",
+        "Version": "0.30",
         "License": "Mozilla Public License 2.0",
         "Website": "https://www.gitlab.com/Scias/plasmavantage"
     },
