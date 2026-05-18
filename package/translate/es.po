@@ -1,4 +1,4 @@
-# Translation of plasmavantage in LANGUAGE
+# Translation of plasmavantage in es
 # Copyright (C) 2024
 # This file is distributed under the same license as the plasmavantage package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: plasmavantage\n"
 "Report-Msgid-Bugs-To: https://www.gitlab.com/Scias/plasmavantage\n"
-"POT-Creation-Date: 2024-05-03 23:03+0200\n"
+"POT-Creation-Date: 2026-05-18 16:25+0200\n"
 "PO-Revision-Date: 2024-11-28 20:46+ZONE\n"
 "Last-Translator: manolo_rama <>\n"
 "Language-Team: Spanish <>\n"
