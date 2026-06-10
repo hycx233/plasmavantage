@@ -16,7 +16,7 @@
         "Name[fr]": "PlasmaVantage",
         "Name[it]": "PlasmaVantage",
         "EnabledByDefault": true,
-        "Version": "0.30",
+        "Version": "0.31",
         "License": "Mozilla Public License 2.0",
         "Website": "https://www.gitlab.com/Scias/plasmavantage"
     },
