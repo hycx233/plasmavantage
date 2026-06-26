@@ -13,6 +13,7 @@ Item {
     property string legionModPath: "/sys/bus/platform/drivers/legion/"
     readonly property string ylogoLedPath: "/sys/class/leds/platform::ylogo/brightness/"
     readonly property string ioportLedPath: "/sys/class/leds/platform::ioport/brightness/"
+    readonly property string chargeTypesPath: "/sys/class/power_supply/BAT1/"
 
     readonly property var vantageControls: [{
         "name" : i18n("Fn lock"),
@@ -111,6 +112,7 @@ Item {
         let sysfsPath
         if (module == "legion") sysfsPath = legionModPath
         else if (module == "ideapad") sysfsPath = ideapadModPath
+        else if (module == "charge_types") sysfsPath = chargeTypesPath
         else return
         executable.exec("cat " + sysfsPath + param)
     }
@@ -120,8 +122,14 @@ Item {
         let sysfsPath
         if (module == "legion") sysfsPath = legionModPath
         else if (module == "ideapad") sysfsPath = ideapadModPath
+        else if (module == "charge_types") sysfsPath = chargeTypesPath
         else return
-        executable.exec("LANG=C echo "+ value + " > " + sysfsPath + param, false)
+        if (module === "charge_types") {
+            let chargeValue = value ? "Fast" : "Standard"
+            executable.exec("LANG=C echo " + chargeValue + " > " + sysfsPath + param, false)
+        } else {
+            executable.exec("LANG=C echo "+ value + " > " + sysfsPath + param, false)
+        }
     }
 
     // TODO: Give each control its own Datasource object
@@ -161,12 +169,24 @@ Item {
 
             let control = vantageModel.get(index)
             if (cmd.startsWith("cat") && !stderr) {
-                let newValue = parseInt(stdout)
+                let newValue
+                if (control.module === "charge_types") {
+                    newValue = stdout.includes("[Fast]") ? 1 : 0
+                } else {
+                    newValue = parseInt(stdout)
+                }
                 if (newValue == 0 || newValue == 1 && control.value != newValue) {
                     alog("Element update: " + control.param + " from " + control.value + " to " + newValue)
                     control.value = newValue
                 }
                 control.busy = false
+            }
+            else if (cmd.startsWith("cat") && stderr && control.param === "rapidcharge") {
+                alog("Legion rapidcharge not available, falling back to charge_types...")
+                control.module = "charge_types"
+                control.param = "charge_types"
+                readParam("charge_types", "charge_types")
+                return
             }
             else if (cmd.includes("echo")) {
                 if (stderr.includes("Permission")) {
