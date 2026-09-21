@@ -74,6 +74,16 @@ Item {
         "reboot" : true
     }]
 
+    readonly property var chargeModeControl: {
+        "name" : i18n("Battery charging mode"),
+        "desc" : i18n("Select fast, standard, or battery-preserving charging"),
+        "tip" : i18n("Fast charges as quickly as the firmware permits. Standard uses normal charging. Long life limits the maximum charge level to extend battery lifespan."),
+        "pIcon" : "fastcharge",
+        "param" : "charge_types",
+        "module" : "charge_types",
+        "controlType" : "chargeMode"
+    }
+
     SessionManagement {
         id: session
     }
@@ -85,25 +95,32 @@ Item {
 
     function checkAndBuild() {
         alog("Looking for a battery charge_types interface...")
-        executable.exec("find /sys/class/power_supply -maxdepth 2 -name charge_types -print -quit")
+        executable.exec("for charge_types_file in /sys/class/power_supply/*/charge_types; do if [ -f \"$charge_types_file\" ]; then printf '%s\\n' \"$charge_types_file\"; break; fi; done")
     }
 
     function firstBuild() {
         alog("Set legion module path:" + legionModPath)
         for (let c of vantageControls) {
-            vantageModel.append({
-                "name" : c.name,
-                "desc" : c.desc,
-                "tip" : c.tip,
-                "pIcon" : c.pIcon,
-                "param" : c.param,
-                "module" : c.module,
-                "reboot" : "reboot" in c ? c.reboot : false,
-                "busy" : false,
-                "value" : -1,
-            })
-            readParam(c.module, c.param)
+            if (chargeTypesPath && (c.param === "conservation_mode" || c.param === "rapidcharge")) continue
+            appendControl(c)
         }
+        if (chargeTypesPath) appendControl(chargeModeControl)
+    }
+
+    function appendControl(c) {
+        vantageModel.append({
+            "name" : c.name,
+            "desc" : c.desc,
+            "tip" : c.tip,
+            "pIcon" : c.pIcon,
+            "param" : c.param,
+            "module" : c.module,
+            "reboot" : "reboot" in c ? c.reboot : false,
+            "controlType" : "controlType" in c ? c.controlType : "toggle",
+            "busy" : false,
+            "value" : -1,
+        })
+        readParam(c.module, c.param)
     }
 
     function readParam(module, param) {
@@ -130,7 +147,9 @@ Item {
         }
         else return
         if (module === "charge_types") {
-            let chargeValue = value ? "Fast" : "Standard"
+            const chargeValues = ["Fast", "Standard", "Long_Life"]
+            if (value < 0 || value >= chargeValues.length) return
+            let chargeValue = chargeValues[value]
             executable.exec("LANG=C echo " + chargeValue + " > " + sysfsPath + param, false)
         } else {
             executable.exec("LANG=C echo "+ value + " > " + sysfsPath + param, false)
@@ -153,7 +172,7 @@ Item {
 
             disconnectSource(cmd)
 
-            if (cmd.startsWith("find /sys/class/power_supply")) {
+            if (cmd.startsWith("for charge_types_file")) {
                 const chargeTypesFile = stdout.trim()
                 chargeTypesPath = chargeTypesFile ? chargeTypesFile.slice(0, chargeTypesFile.lastIndexOf("/") + 1) : ""
                 if (chargeTypesPath) alog("Found charge_types at " + chargeTypesPath)
@@ -186,26 +205,18 @@ Item {
             if (cmd.startsWith("cat") && !stderr) {
                 let newValue
                 if (control.module === "charge_types") {
-                    newValue = stdout.includes("[Fast]") ? 1 : 0
+                    if (stdout.includes("[Fast]")) newValue = 0
+                    else if (stdout.includes("[Standard]")) newValue = 1
+                    else if (stdout.includes("[Long_Life]")) newValue = 2
+                    else newValue = -1
                 } else {
                     newValue = parseInt(stdout)
                 }
-                if (newValue == 0 || newValue == 1 && control.value != newValue) {
+                if (newValue >= 0 && control.value != newValue) {
                     alog("Element update: " + control.param + " from " + control.value + " to " + newValue)
                     control.value = newValue
                 }
                 control.busy = false
-            }
-            else if (cmd.startsWith("cat") && stderr && control.param === "rapidcharge") {
-                if (!chargeTypesPath) {
-                    control.busy = false
-                    return
-                }
-                alog("Legion rapidcharge not available, falling back to " + chargeTypesPath)
-                control.module = "charge_types"
-                control.param = "charge_types"
-                readParam("charge_types", "charge_types")
-                return
             }
             else if (cmd.includes("echo")) {
                 if (stderr.includes("Permission")) {

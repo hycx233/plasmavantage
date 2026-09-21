@@ -41,7 +41,7 @@ PlasmaExtras.Representation {
 
             delegate: PlasmaComponents.ItemDelegate {
                 property bool needsReboot: false
-                enabled: value == 0 || value == 1
+                enabled: controlType === "chargeMode" ? value >= 0 && value <= 2 : value == 0 || value == 1
                 width: parent ? parent.width : 0
                 contentItem: RowLayout {
                     Kirigami.Icon {
@@ -67,6 +67,7 @@ PlasmaExtras.Representation {
                         }
                     }
                     PlasmaComponents.Button {
+                        visible: controlType === "toggle"
                         enabled: value === 0 || value === 1
                         checkable: false
                         contentItem: PlasmaComponents.Label {
@@ -96,6 +97,20 @@ PlasmaExtras.Representation {
                         }
                         HoverHandler { cursorShape: Qt.PointingHandCursor }
                     }
+                    PlasmaComponents.ComboBox {
+                        visible: controlType === "chargeMode"
+                        enabled: !busy && value >= 0 && value <= 2
+                        model: [i18n("Fast"), i18n("Standard"), i18n("Long life")]
+                        currentIndex: value
+                        onActivated: index => {
+                            if (!busy && index !== value) {
+                                busy = true
+                                tooltip.hide()
+                                vantageMgr.toggleParam(module, param, index)
+                            }
+                        }
+                        HoverHandler { cursorShape: Qt.PointingHandCursor }
+                    }
                 }
 
                 HoverHandler { cursorShape: Qt.WhatsThisCursor }
@@ -115,6 +130,10 @@ PlasmaExtras.Representation {
                     eventId: "notification"
                     title: i18n("PlasmaVanced")
                     text: {
+                        if (controlType === "chargeMode") {
+                            const modes = [i18n("fast"), i18n("standard"), i18n("long life")]
+                            return "<b>" + name + i18n("</b> is now set to <b>") + modes[value] + "</b>."
+                        }
                         let nValue = reboot ? 1-value : value
                         let pValue = nValue === 0 ? i18n("disabled") : i18n("enabled")
                         return reboot ? "<b>" + name + i18n("</b> will be <b>") + pValue + i18n("</b> after the next reboot.") : "<b>" + name + i18n("</b> is now <b>") + pValue + "</b>."

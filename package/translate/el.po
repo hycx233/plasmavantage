@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: plasmavantage\n"
 "Report-Msgid-Bugs-To: https://www.gitlab.com/Scias/plasmavantage\n"
-"POT-Creation-Date: 2026-05-18 16:25+0200\n"
+"POT-Creation-Date: 2026-09-21 16:30+0800\n"
 "PO-Revision-Date: 2026-03-14 18:26+EET\n"
 "Last-Translator: Apostolos Katranitsas <akatran@gmaill.com>\n"
 "Language-Team: \n"
@@ -38,12 +38,40 @@ msgid "N/A"
 msgstr "N/A"
 
 #: ../contents/ui/FullRepresentation.qml
+msgid "Fast"
+msgstr ""
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "Standard"
+msgstr ""
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "Long life"
+msgstr ""
+
+#: ../contents/ui/FullRepresentation.qml
 msgid "Reboot now"
 msgstr "Επανεκκίνηση τώρα"
 
 #: ../contents/ui/FullRepresentation.qml
 msgid "PlasmaVanced"
 msgstr "PlasmaVanced"
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "fast"
+msgstr ""
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "standard"
+msgstr ""
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "long life"
+msgstr ""
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "</b> is now set to <b>"
+msgstr ""
 
 #: ../contents/ui/FullRepresentation.qml
 msgid "disabled"
@@ -178,3 +206,15 @@ msgstr ""
 "Ενεργοποιεί την ενσωματωμένη κάρτα γραφικών του επεξεργαστή.\n"
 "Μειώνει την κατανάλωση ενέργειας επιτρέποντας στην αποκλειστική GPU να απενεργοποιείται και να λειτουργεί μόνο όταν είναι απαραίτητο, αλλά ελαφρώς μειώνει την απόδοση.\n"
 "Απαιτείται επανεκκίνηση για την εφαρμογή της αλλαγής."
+
+#: ../contents/ui/VantageManager.qml
+msgid "Battery charging mode"
+msgstr ""
+
+#: ../contents/ui/VantageManager.qml
+msgid "Select fast, standard, or battery-preserving charging"
+msgstr ""
+
+#: ../contents/ui/VantageManager.qml
+msgid "Fast charges as quickly as the firmware permits. Standard uses normal charging. Long life limits the maximum charge level to extend battery lifespan."
+msgstr ""
