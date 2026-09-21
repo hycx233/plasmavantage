@@ -9,6 +9,7 @@ import org.kde.plasma.plasma5support as Plasma5Support
 
 Item {
     readonly property string sudoPrefix: "pkexec sh -c "
+    readonly property string chargeModeHelper: "/usr/lib/plasmavantage/plasmavantage-helper"
     readonly property string ideapadModPath: "/sys/bus/platform/drivers/ideapad_acpi/VPC2004:00/"
     property string legionModPath: "/sys/bus/platform/drivers/legion/"
     readonly property string ylogoLedPath: "/sys/class/leds/platform::ylogo/brightness/"
@@ -150,7 +151,7 @@ Item {
             const chargeValues = ["Fast", "Standard", "Long_Life"]
             if (value < 0 || value >= chargeValues.length) return
             let chargeValue = chargeValues[value]
-            executable.exec("LANG=C echo " + chargeValue + " > " + sysfsPath + param, false)
+            executable.exec("if [ -x " + chargeModeHelper + " ]; then pkexec " + chargeModeHelper + " set-charge-mode " + chargeValue + "; else LANG=C echo " + chargeValue + " > " + sysfsPath + param + "; fi", false)
         } else {
             executable.exec("LANG=C echo "+ value + " > " + sysfsPath + param, false)
         }
@@ -218,7 +219,7 @@ Item {
                 }
                 control.busy = false
             }
-            else if (cmd.includes("echo")) {
+            else if (cmd.includes("echo") || cmd.includes(chargeModeHelper)) {
                 if (stderr.includes("Permission")) {
                     alog("Permission denied, retrying as root...")
                     exec(cmd, true)

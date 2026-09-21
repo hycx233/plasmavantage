@@ -2,7 +2,7 @@
 
 # PlasmaVantage for Plasma 6
 
-This plasmoid allows you to easily control features of your Lenovo Legion or Ideapad laptop series such as battery fast charging, conservation mode, hybrid graphics and more that are exposed by the [LenovoLegionLinux](https://github.com/johnfanv2/LenovoLegionLinux) and Ideapad kernel modules.
+This plasmoid allows you to easily control features of your Lenovo Legion, Ideapad, or ThinkBook laptop such as battery charging modes, conservation mode, hybrid graphics and more that are exposed by the [LenovoLegionLinux](https://github.com/johnfanv2/LenovoLegionLinux) and Ideapad kernel modules.
 This is meant to offer an alternative to the official, proprietary and Windows-only Lenovo Vantage.
 
 ## Requirements
@@ -17,13 +17,18 @@ This is meant to offer an alternative to the official, proprietary and Windows-o
     - Fn lock toggle
     - Battery conservation mode
     - Always ON USB charging
+    - Fast, standard, and long-life charging on laptops that expose `/sys/class/power_supply/*/charge_types`
 
-## Password-less operation
+## Installing the restricted charging-mode helper
 
-The plasmoid supports password-less operation however by default sysfs files are only writeable by root. If you don't want to input your password for every change, you have to make the relevant sysfs files writeable by the user.  
-A systemd service file is available in `contents/util/plasmavantage-noroot.service` that sets the correct permissions for passwordless operation.  
-To manually set this up and for subsequent boots after installing the plasmoid:  
-`sudo -E sh -c "cp $HOME/.local/share/plasma/plasmoids/com.gitlab.scias.plasmavantage/contents/util/plasmavantage-noroot.service /etc/systemd/system && systemctl enable --now plasmavantage-noroot.service"`
+The plasmoid normally asks Polkit for authorization when it needs to write a root-owned sysfs control. For password-less charging-mode changes, install the included restricted helper and its policy as root:
+
+```bash
+sudo install -Dm755 package/contents/util/plasmavantage-helper /usr/lib/plasmavantage/plasmavantage-helper
+sudo install -Dm644 package/contents/util/io.github.hycx233.plasmavantage.policy /usr/share/polkit-1/actions/io.github.hycx233.plasmavantage.policy
+```
+
+The policy permits an active local session to invoke only the root-owned helper. The helper discovers the battery itself and accepts only `Fast`, `Standard`, or `Long_Life`; it cannot write arbitrary paths or values. Other controls continue to request authorization. Do not make the sysfs controls globally writeable.
 
 ## Disclaimer
 

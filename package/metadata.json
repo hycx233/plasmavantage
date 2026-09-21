@@ -7,7 +7,7 @@
             }
         ],
         "Category": "Utilities",
-        "Description": "Get the most of your Lenovo Legion laptop",
+        "Description": "Control Lenovo Legion, Ideapad, and ThinkBook laptop features",
         "Description[fr]": "Tirez le meilleur de votre ordinateur Lenovo Legion",
         "Description[it]": "Ottieni il meglio dal tuo portatile Lenovo Legion",
         "Icon": "computer-laptop",
@@ -16,9 +16,9 @@
         "Name[fr]": "PlasmaVantage",
         "Name[it]": "PlasmaVantage",
         "EnabledByDefault": true,
-        "Version": "0.31",
+        "Version": "0.32",
         "License": "Mozilla Public License 2.0",
-        "Website": "https://www.gitlab.com/Scias/plasmavantage"
+        "Website": "https://github.com/hycx233/plasmavantage"
     },
     "KPackageStructure": "Plasma/Applet",
     "X-Plasma-API-Minimum-Version": "6.0",

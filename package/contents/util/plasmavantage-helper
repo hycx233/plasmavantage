@@ -1,0 +1,40 @@
+#!/bin/sh
+
+set -eu
+
+usage() {
+    printf '%s\n' "Usage: plasmavantage-helper set-charge-mode {Fast|Standard|Long_Life}" >&2
+    exit 2
+}
+
+[ "$#" -eq 2 ] || usage
+[ "$1" = "set-charge-mode" ] || usage
+
+mode=$2
+case "$mode" in
+    Fast|Standard|Long_Life) ;;
+    *) usage ;;
+esac
+
+charge_types_file=
+for candidate in /sys/class/power_supply/*/charge_types; do
+    [ -f "$candidate" ] || continue
+    charge_types_file=$candidate
+    break
+done
+
+if [ -z "$charge_types_file" ]; then
+    printf '%s\n' "No battery charge_types interface was found" >&2
+    exit 1
+fi
+
+IFS= read -r supported_modes < "$charge_types_file"
+case " $supported_modes " in
+    *" $mode "*|*" [$mode] "*) ;;
+    *)
+        printf '%s\n' "Charging mode $mode is not supported by this battery" >&2
+        exit 1
+        ;;
+esac
+
+printf '%s\n' "$mode" > "$charge_types_file"
