@@ -13,7 +13,7 @@ Item {
     property string legionModPath: "/sys/bus/platform/drivers/legion/"
     readonly property string ylogoLedPath: "/sys/class/leds/platform::ylogo/brightness/"
     readonly property string ioportLedPath: "/sys/class/leds/platform::ioport/brightness/"
-    readonly property string chargeTypesPath: "/sys/class/power_supply/BAT1/"
+    property string chargeTypesPath: ""
 
     readonly property var vantageControls: [{
         "name" : i18n("Fn lock"),
@@ -79,14 +79,13 @@ Item {
     }
 
     function initialize() {
-        // TODO: Check for module path existing and skip if they aren't loaded'
         alog("Initialization...")
         checkAndBuild()
     }
 
     function checkAndBuild() {
-        alog("Checking kernel version...")
-        executable.exec("uname -r")
+        alog("Looking for a battery charge_types interface...")
+        executable.exec("find /sys/class/power_supply -maxdepth 2 -name charge_types -print -quit")
     }
 
     function firstBuild() {
@@ -112,7 +111,10 @@ Item {
         let sysfsPath
         if (module == "legion") sysfsPath = legionModPath
         else if (module == "ideapad") sysfsPath = ideapadModPath
-        else if (module == "charge_types") sysfsPath = chargeTypesPath
+        else if (module == "charge_types") {
+            if (!chargeTypesPath) return
+            sysfsPath = chargeTypesPath
+        }
         else return
         executable.exec("cat " + sysfsPath + param)
     }
@@ -122,7 +124,10 @@ Item {
         let sysfsPath
         if (module == "legion") sysfsPath = legionModPath
         else if (module == "ideapad") sysfsPath = ideapadModPath
-        else if (module == "charge_types") sysfsPath = chargeTypesPath
+        else if (module == "charge_types") {
+            if (!chargeTypesPath) return
+            sysfsPath = chargeTypesPath
+        }
         else return
         if (module === "charge_types") {
             let chargeValue = value ? "Fast" : "Standard"
@@ -147,6 +152,16 @@ Item {
             if (stderr) alog("ERROR: " + stderr)
 
             disconnectSource(cmd)
+
+            if (cmd.startsWith("find /sys/class/power_supply")) {
+                const chargeTypesFile = stdout.trim()
+                chargeTypesPath = chargeTypesFile ? chargeTypesFile.slice(0, chargeTypesFile.lastIndexOf("/") + 1) : ""
+                if (chargeTypesPath) alog("Found charge_types at " + chargeTypesPath)
+                else alog("No charge_types interface found")
+                alog("Checking kernel version...")
+                executable.exec("uname -r")
+                return
+            }
 
             // Workaround to set the correct module path on kernel >= 7.x
             if (cmd.startsWith("uname")) {
@@ -182,7 +197,11 @@ Item {
                 control.busy = false
             }
             else if (cmd.startsWith("cat") && stderr && control.param === "rapidcharge") {
-                alog("Legion rapidcharge not available, falling back to charge_types...")
+                if (!chargeTypesPath) {
+                    control.busy = false
+                    return
+                }
+                alog("Legion rapidcharge not available, falling back to " + chargeTypesPath)
                 control.module = "charge_types"
                 control.param = "charge_types"
                 readParam("charge_types", "charge_types")
