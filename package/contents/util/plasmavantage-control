@@ -74,7 +74,7 @@ snapshot() {
 }
 
 set_profile() {
-    local target=$1 old current=off
+    local target=$1 old online current=off
     case $target in
         performance|power-saver|balanced|apm|aqm) ;;
         *) return 2 ;;
@@ -83,16 +83,20 @@ set_profile() {
     if [[ -r $extra ]]; then IFS= read -r current < "$extra"; fi
     case $target in
         apm|aqm)
-            [[ -x $profile_helper && -r $extra && $(< "$ac") == 1 ]] || return 1
+            [[ -x $profile_helper && -r $extra && -r $ac ]] || return 1
+            IFS= read -r online < "$ac"
+            [[ $online == 0 || $online == 1 ]] || return 1
             old=$(kde currentProfile)
             old=${old:3:-1}
             if [[ $old != balanced ]]; then kde setProfile s balanced; fi
             # Only roll back our own move to balanced, never a newer KDE choice.
-            if [[ $(< "$platform") == balanced ]] && pkexec "$profile_helper" "$target" &&
-                    [[ $(< "$extra") == "$target" ]]; then
-                return 0
+            if [[ $(< "$platform") == balanced && $(< "$ac") == "$online" ]] &&
+                    pkexec "$profile_helper" "$target" && [[ $(< "$extra") == "$target" ]]; then
+                if [[ $(< "$ac") == "$online" ]]; then return 0; fi
+                pkexec "$profile_helper" off
+                return 1
             fi
-            if [[ $old != balanced && $(< "$ac") == 1 && $(< "$platform") == balanced ]]; then
+            if [[ $old != balanced && $(< "$ac") == "$online" && $(< "$platform") == balanced ]]; then
                 kde setProfile s "$old"
             fi
             return 1 ;;

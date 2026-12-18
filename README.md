@@ -6,7 +6,7 @@ Control Lenovo charging modes, switch power profiles and check CPU power limits 
 | :---: | :---: | :---: |
 | [![Performance selected, PL1 65 W and PL2 85 W](screenshots/performance.png)](screenshots/performance.png) | [![APM selected, PL1 50 W and PL2 65 W](screenshots/apm.png)](screenshots/apm.png) | [![AQM selected, PL1 20 W and PL2 40 W](screenshots/aqm.png)](screenshots/aqm.png) |
 
-> **中文使用说明**　接通电源后，支持的 ThinkBook 可在原有三档之外选择「增强 APM」或「安静 AQM」。这两档下 KDE 仍显示「平衡」。在小组件里点「平衡」可退出扩展档，点「恢复自动」可回到当前供电状态对应的 KDE 默认档位。
+> **中文使用说明**　支持的 ThinkBook 在插电和离电时都可在原有三档之外选择「增强 APM」或「安静 AQM」。这两档下 KDE 仍显示「平衡」。插拔电源后自动退出扩展档，沿用 KDE 的自动切档设置。在小组件里点「平衡」可退出扩展档，点「恢复自动」可回到当前供电状态对应的 KDE 默认档位。
 
 ## Install the widget
 
@@ -28,7 +28,7 @@ Enable **PlasmaVantage** in System Tray Settings or add it from the widget picke
 
 ## ThinkBook power profiles
 
-The optional driver is restricted to **Lenovo 21VG with BIOS SWCN24WW**. On AC power it adds two firmware presets over KDE Balanced. KDE continues to display Balanced while the widget shows the active preset.
+The optional driver is restricted to **Lenovo 21VG with BIOS SWCN24WW**. Driver 0.2 adds two firmware presets over KDE Balanced on both AC and battery power. KDE continues to display Balanced while the widget shows the active preset.
 
 | Widget selection | KDE profile | PL1 | PL2 | TCC |
 | --- | --- | ---: | ---: | ---: |
@@ -37,11 +37,13 @@ The optional driver is restricted to **Lenovo 21VG with BIOS SWCN24WW**. On AC p
 | Balanced | Balanced | 35 W | 50 W | 90 °C |
 | Quiet (AQM) | Balanced | 20 W | 40 W | 85 °C |
 
-These readings came from one 21VG connected to a 140 W adapter with adaptive thermal management enabled. PL1 and PL2 are the sustained and short-term package power limits read via MMIO. They can take a few seconds to settle after switching. TCC is the CPU's critical temperature minus the configured thermal offset. The test did not measure sustained load power or fan noise.
+These readings came from one 21VG connected to a 140 W adapter with adaptive thermal management enabled. PL1 and PL2 are the sustained and short-term package power limits read via MMIO. They can take a few seconds to settle after switching. TCC is the CPU's critical temperature minus the configured thermal offset. The AC test did not measure sustained load power or fan noise.
+
+On battery, the same machine reported PL2 / TCC of **65 W / 95 °C** in APM, **50 W / 90 °C** in Balanced and **30 W / 85 °C** in AQM. During separate three-minute, 16-thread CPU runs at about 26 °C ambient, package power averaged 35 W in APM and 20 W in Balanced over the final minute. AQM was checked at idle only.
 
 Choose **Balanced** in PlasmaVantage to clear an override. Selecting Balanced again in KDE can leave the override active because KDE already reports that profile. **Restore default** selects the profile configured for the current power source. The widget leaves the saved AC, battery and low-battery settings unchanged.
 
-While an override is active, the driver checks every two seconds for AC loss or another firmware mode and clears the override when detected. Switching back to Performance was tested on hardware. Automatic release on unplug has yet to be verified on hardware. The driver does not enable Geek mode.
+While an override is active, the driver checks every two seconds for a change of power source or another firmware mode and clears the override when detected. Switching to Performance on AC and restoring Balanced on battery were tested on hardware. Both directions of the power source change were tested in simulation. The driver does not enable Geek mode.
 
 ## Optional system components
 
@@ -67,8 +69,8 @@ cat /sys/class/dmi/id/{product_name,product_version,bios_version}
 Install DKMS, the kernel build tools and headers matching your running kernel. The [driver](driver/thinkbook21vg_profile.c) calls Lenovo's ACPI DYTC method. Loading it leaves the current profile unchanged. The [profile helper](package/contents/util/plasmavantage-profile) accepts only `apm`, `aqm` and `off`.
 
 ```bash
-sudo install -Dm644 -t /usr/src/thinkbook21vg-profile-0.1 driver/{Kbuild,Makefile,dkms.conf,thinkbook21vg_profile.c}
-sudo dkms install thinkbook21vg-profile/0.1 -k "$(uname -r)"
+sudo install -Dm644 -t /usr/src/thinkbook21vg-profile-0.2 driver/{Kbuild,Makefile,dkms.conf,thinkbook21vg_profile.c}
+sudo dkms install thinkbook21vg-profile/0.2 -k "$(uname -r)"
 sudo modprobe thinkbook21vg_profile
 sudo install -Dm755 package/contents/util/plasmavantage-profile /usr/lib/plasmavantage/plasmavantage-profile
 sudo install -Dm644 package/contents/util/io.github.hycx233.plasmavantage.profile.policy /usr/share/polkit-1/actions/io.github.hycx233.plasmavantage.profile.policy

@@ -11,7 +11,7 @@ PlasmaExtras.Representation {
     id: fullRep
     readonly property var info: vantageMgr.snapshot
     readonly property bool profiles: !!info.profile && !!info.choices
-    readonly property bool auxiliary: !!info.mode && info.online === "1" && info.geek === "0"
+    readonly property bool auxiliary: !!info.mode && ["0", "1"].includes(info.online) && info.geek === "0"
     readonly property bool thermal: !!info.temp || !!info.fan || !!info.pl1
     readonly property bool battery: !!info.capacity || !!info.charge_types
     readonly property bool controls: vantageMgr.vantageControls.some(c => vantageMgr.supported(c))
@@ -145,7 +145,7 @@ PlasmaExtras.Representation {
                 Layout.fillWidth: true
                 visible: info.mode === "apm" || info.mode === "aqm"
                 wrapMode: Text.WordWrap
-                text: i18n("KDE uses Balanced. Unplugging clears this preset.")
+                text: i18n("KDE uses Balanced. Changing power source clears this preset.")
             }
             GridLayout {
                 visible: thermal

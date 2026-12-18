@@ -22,6 +22,7 @@
 static acpi_handle dytc;
 static struct kobject *profile;
 static DEFINE_MUTEX(mode_lock);
+static int override_ac = -1;
 static void release_override(struct work_struct *work);
 static DECLARE_DELAYED_WORK(watchdog, release_override);
 
@@ -52,17 +53,19 @@ static int read_flags(void)
 	return ret ? ret : (int)(reply >> 16);
 }
 
-static bool on_ac(void)
+static int ac_online(void)
 {
 	struct power_supply *ac = power_supply_get_by_name("ADP1");
 	union power_supply_propval online;
 	int ret;
 
 	if (!ac)
-		return false;
+		return -ENODEV;
 	ret = power_supply_get_property(ac, POWER_SUPPLY_PROP_ONLINE, &online);
 	power_supply_put(ac);
-	return !ret && online.intval == 1;
+	if (ret)
+		return ret;
+	return online.intval == 0 || online.intval == 1 ? online.intval : -EIO;
 }
 
 static int set_aux(int fn, bool enable)
@@ -100,7 +103,8 @@ static void release_override(struct work_struct *work)
 	if (flags < 0) {
 		ret = flags;
 	} else if (flags & AUX_FLAGS) {
-		if (!on_ac() || (flags & ~(STD_FLAG | AUX_FLAGS)))
+		if (override_ac < 0 || ac_online() != override_ac ||
+		    (flags & ~AUX_FLAGS) != STD_FLAG)
 			ret = clear_aux(flags);
 		else
 			schedule_delayed_work(&watchdog, 2 * HZ);
@@ -136,7 +140,7 @@ static ssize_t mode_show(struct kobject *kobj, struct kobj_attribute *attr, char
 static ssize_t mode_store(struct kobject *kobj, struct kobj_attribute *attr,
 			  const char *buf, size_t count)
 {
-	int flags, fn, ret;
+	int flags, fn, ret, ac = -1;
 
 	if (sysfs_streq(buf, "apm"))
 		fn = FUNC_APM;
@@ -154,9 +158,12 @@ static ssize_t mode_store(struct kobject *kobj, struct kobj_attribute *attr,
 		goto out;
 	}
 	/* The standard platform profile belongs to ideapad_laptop. */
-	if (fn && (!on_ac() || (flags & ~AUX_FLAGS) != STD_FLAG)) {
-		ret = -EBUSY;
-		goto out;
+	if (fn) {
+		ac = ac_online();
+		if (ac < 0 || (flags & ~AUX_FLAGS) != STD_FLAG) {
+			ret = ac < 0 ? ac : -EBUSY;
+			goto out;
+		}
 	}
 	ret = clear_aux(flags);
 	if (ret || !fn)
@@ -167,12 +174,16 @@ static ssize_t mode_store(struct kobject *kobj, struct kobj_attribute *attr,
 		ret = flags < 0 ? flags : -EBUSY;
 		goto out;
 	}
+	/* An override belongs only to the power source on which it was selected. */
 	ret = set_aux(fn, true);
 	flags = read_flags();
-	if (ret || flags != (STD_FLAG | BIT(fn))) {
+	if (ret || flags != (STD_FLAG | BIT(fn)) || ac_online() != ac) {
+		override_ac = -1;
 		ret = ret ?: -EIO;
 		if (flags >= 0 && !clear_aux(flags))
 			goto out;
+	} else {
+		override_ac = ac;
 	}
 	schedule_delayed_work(&watchdog, 2 * HZ);
 out:
@@ -218,5 +229,6 @@ static void __exit thinkbook_profile_exit(void)
 module_init(thinkbook_profile_init);
 module_exit(thinkbook_profile_exit);
 MODULE_ALIAS("dmi:*:bvrSWCN24WW:*:svnLENOVO:pn21VG:*");
-MODULE_DESCRIPTION("ThinkBook 21VG AC-only APM and AQM profiles");
+MODULE_DESCRIPTION("ThinkBook 21VG APM and AQM profiles");
+MODULE_VERSION("0.2");
 MODULE_LICENSE("GPL");

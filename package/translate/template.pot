@@ -50,7 +50,7 @@ msgid "Boost · APM"
 msgstr ""
 
 #: ../contents/ui/FullRepresentation.qml
-msgid "KDE uses Balanced. Unplugging clears this preset."
+msgid "KDE uses Balanced. Changing power source clears this preset."
 msgstr ""
 
 #: ../contents/ui/FullRepresentation.qml
