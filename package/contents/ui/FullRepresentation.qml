@@ -1,8 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls
+import QtQuick.Controls as QQC
 
-import org.kde.plasma.plasmoid
 import org.kde.plasma.components as PlasmaComponents
 import org.kde.plasma.extras as PlasmaExtras
 import org.kde.kirigami as Kirigami
@@ -10,153 +9,281 @@ import org.kde.notification
 
 PlasmaExtras.Representation {
     id: fullRep
+    readonly property var info: vantageMgr.snapshot
+    readonly property bool profiles: !!info.profile && !!info.choices
+    readonly property bool auxiliary: !!info.mode && info.online === "1" && info.geek === "0"
+    readonly property bool thermal: !!info.temp || !!info.fan || !!info.pl1
+    readonly property bool battery: !!info.capacity || !!info.charge_types
+    readonly property bool controls: vantageMgr.vantageControls.some(c => vantageMgr.supported(c))
+    readonly property int gap: Kirigami.Units.smallSpacing
+    readonly property int margin: Kirigami.Units.largeSpacing + gap
 
     focus: true
     collapseMarginsHint: true
+    Layout.preferredWidth: Kirigami.Units.gridUnit * 24
+    Layout.preferredHeight: Math.max(Kirigami.Units.gridUnit * 22, Math.min(Kirigami.Units.gridUnit * 32, panel.implicitHeight + 2 * margin))
 
-    //implicitWidth: Kirigami.Units.gridUnit * 30
-    //implicitHeight: listView.implicitHeight + header.height + Kirigami.Units.largeSpacing
-    Layout.preferredWidth: Kirigami.Units.gridUnit * 30
-    Layout.preferredHeight: listView.implicitHeight + header.height + Kirigami.Units.largeSpacing
+    Timer {
+        interval: 2000
+        repeat: true
+        running: fullRep.visible && !!fullRep.Window.window && fullRep.Window.window.visible
+        triggeredOnStart: true
+        onTriggered: vantageMgr.refresh()
+    }
 
-    header: PlasmaExtras.BasicPlasmoidHeading {}
+    component Heading: RowLayout {
+        property string title
+        property string icon
+        Layout.fillWidth: true
+        spacing: fullRep.gap * 2
+        Kirigami.Icon {
+            source: parent.icon
+            implicitWidth: Kirigami.Units.iconSizes.smallMedium
+            implicitHeight: implicitWidth
+        }
+        Kirigami.Heading {
+            Layout.fillWidth: true
+            level: 3
+            text: parent.title
+        }
+    }
+
+    component Preset: PlasmaComponents.Button {
+        required property string key
+        property bool charging: false
+        Layout.fillWidth: true
+        Layout.preferredWidth: 1
+        font.bold: checked
+        icon.name: checked ? "object-select-symbolic" : ""
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: 1
+            radius: Kirigami.Units.cornerRadius
+            color: Qt.alpha(Kirigami.Theme.highlightColor, 0.14)
+            border.color: Kirigami.Theme.highlightColor
+            visible: parent.checked
+        }
+        checked: key === (charging ? vantageMgr.charging : vantageMgr.activeMode)
+        enabled: !vantageMgr.busy && (charging || fullRep.info.geek !== "1")
+        onClicked: if (!checked) vantageMgr.change(charging ? "charge_types" : "profile", key)
+    }
+
+    component Metric: RowLayout {
+        required property string label
+        required property string value
+        Layout.fillWidth: true
+        spacing: fullRep.gap
+        visible: value.length > 0
+        PlasmaExtras.DescriptiveLabel { text: parent.label }
+        PlasmaComponents.Label {
+            Layout.fillWidth: true
+            horizontalAlignment: Text.AlignRight
+            text: parent.value
+            font.weight: Font.DemiBold
+        }
+    }
 
     contentItem: PlasmaComponents.ScrollView {
-        contentWidth: availableWidth - contentItem.leftMargin - contentItem.rightMargin
-        ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
-        ListView {
-            id: listView
-            model: vantageModel
+        id: scroll
+        QQC.ScrollBar.horizontal.policy: QQC.ScrollBar.AlwaysOff
+        leftPadding: fullRep.margin + fullRep.gap
+        rightPadding: fullRep.margin + fullRep.gap
+        topPadding: fullRep.margin
+        bottomPadding: fullRep.margin
+        contentWidth: availableWidth
+        contentHeight: panel.implicitHeight
 
-            implicitHeight: contentHeight
+        ColumnLayout {
+            id: panel
+            width: scroll.availableWidth
+            spacing: fullRep.gap * 2
 
-            topMargin: Kirigami.Units.smallSpacing
-            bottomMargin: Kirigami.Units.smallSpacing
-            leftMargin: Kirigami.Units.smallSpacing
-            rightMargin: Kirigami.Units.smallSpacing
-            spacing: Kirigami.Units.smallSpacing
+            Kirigami.InlineMessage {
+                Layout.fillWidth: true
+                type: Kirigami.MessageType.Error
+                visible: !!vantageMgr.error
+                text: vantageMgr.error
+                showCloseButton: true
+                onVisibleChanged: if (!visible) vantageMgr.error = ""
+            }
 
-            focus: true
-            reuseItems: true
+            Heading {
+                visible: profiles || thermal
+                title: i18n("Performance and cooling")
+                icon: "speedometer"
+                PlasmaComponents.Button {
+                    visible: profiles && ["balanced", "performance", "power-saver"].includes(info.configured) && info.choices.includes('"' + info.configured + '"')
+                    enabled: !vantageMgr.busy && info.geek !== "1" && vantageMgr.activeMode !== info.configured
+                    flat: true
+                    icon.name: "edit-undo"
+                    text: vantageMgr.activeMode === info.configured ? i18n("System default") : i18n("Restore default")
+                    onClicked: vantageMgr.change("profile", info.configured)
+                }
+            }
 
-            delegate: PlasmaComponents.ItemDelegate {
-                property bool needsReboot: false
-                enabled: controlType === "chargeMode" ? value >= 0 && value <= 2 : value == 0 || value == 1
-                width: parent ? parent.width : 0
-                contentItem: RowLayout {
-                    Kirigami.Icon {
-                        scale: 0.8
-                        source: Qt.resolvedUrl("../../assets/icons/" + pIcon + ".svg")
-                        color: Kirigami.Theme.colorSet
-                        smooth: true
-                        isMask: true
+            RowLayout {
+                visible: profiles
+                Layout.fillWidth: true
+                Repeater {
+                    model: ["power-saver", "balanced", "performance"]
+                    Preset {
+                        required property int index
+                        required property string modelData
+                        key: modelData
+                        visible: (info.choices || "").includes('"' + key + '"')
+                        text: [i18n("Power saver"), i18n("Balanced"), i18n("Performance")][index]
                     }
-                    Column {
+                }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                visible: profiles && auxiliary
+                Preset { key: "aqm"; text: i18n("Quiet · AQM") }
+                Preset { key: "apm"; text: i18n("Boost · APM") }
+            }
+            PlasmaExtras.DescriptiveLabel {
+                Layout.fillWidth: true
+                visible: info.mode === "apm" || info.mode === "aqm"
+                wrapMode: Text.WordWrap
+                text: i18n("KDE uses Balanced. Unplugging clears this preset.")
+            }
+            GridLayout {
+                visible: thermal
+                Layout.fillWidth: true
+                columns: 2
+                uniformCellWidths: true
+                columnSpacing: fullRep.margin * 2
+                rowSpacing: fullRep.gap
+                Metric { label: "CPU"; value: info.temp ? Math.round(info.temp / 1000) + " °C" : "" }
+                Metric { label: i18n("Fan"); value: info.fan ? info.fan + " RPM" : "" }
+                Metric {
+                    label: "PL1 / PL2"
+                    value: info.pl1 && info.pl2 ? (info.pl1 / 1e6) + " / " + (info.pl2 / 1e6) + " W" : ""
+                }
+                Metric {
+                    label: "TCC"
+                    value: info.offset && info.critical ? (info.critical / 1000 - info.offset) + " °C" : ""
+                }
+            }
+
+            Kirigami.Separator { Layout.fillWidth: true; visible: battery && (profiles || thermal) }
+
+            Heading {
+                visible: battery
+                title: i18n("Battery and power")
+                icon: "battery"
+                PlasmaExtras.DescriptiveLabel {
+                    text: {
+                        const states = { "Full": i18n("Full"), "Charging": i18n("Charging"),
+                            "Not charging": i18n("Not charging"), "Discharging": i18n("Discharging") }
+                        return info.capacity ? (states[info.status] || "") + "  " + info.capacity + "%" : ""
+                    }
+                }
+            }
+            RowLayout {
+                visible: !!info.charge_types
+                Layout.fillWidth: true
+                Repeater {
+                    model: vantageMgr.chargingModes
+                    Preset {
+                        required property int index
+                        required property string modelData
+                        key: modelData
+                        charging: true
+                        visible: (info.charge_types || "").replace(/[\[\]]/g, "").split(" ").includes(key)
+                        text: [i18n("Fast"), i18n("Standard"), i18n("Long life")][index]
+                        QQC.ToolTip.visible: hovered
+                        QQC.ToolTip.delay: Kirigami.Units.toolTipDelay
+                        QQC.ToolTip.text: i18n("Fast charges as quickly as the firmware permits. Standard uses normal charging. Long life limits the maximum charge level to extend battery lifespan.")
+                    }
+                }
+            }
+            GridLayout {
+                visible: battery && (!!info.adapter || !!info.energy)
+                Layout.fillWidth: true
+                columns: 2
+                uniformCellWidths: true
+                columnSpacing: fullRep.margin * 2
+                Metric {
+                    label: i18n("AC rating")
+                    value: info.online === "1" && Number(info.adapter) > 0 ? info.adapter / 1000 + " W" : ""
+                }
+                Metric {
+                    label: i18n("System power")
+                    value: !info.energy ? "" : isFinite(vantageMgr.watts) ? vantageMgr.watts.toFixed(1) + " W" : "—"
+                }
+            }
+
+            Kirigami.Separator { Layout.fillWidth: true; visible: controls && (battery || profiles || thermal) }
+            Heading { visible: controls; title: i18n("Device controls"); icon: "input-keyboard" }
+
+            Repeater {
+                model: vantageMgr.vantageControls
+                RowLayout {
+                    required property var modelData
+                    readonly property bool reboot: !!modelData.reboot && vantageMgr.rebootNeeded
+                    visible: vantageMgr.supported(modelData)
+                    Layout.fillWidth: true
+                    spacing: fullRep.gap * 2
+                    Kirigami.Icon {
+                        source: modelData.param === "fn_lock" ? "input-keyboard-symbolic"
+                              : modelData.param === "usb_charging" ? "drive-removable-media-usb"
+                              : Qt.resolvedUrl("../../assets/icons/" + modelData.pIcon + ".svg")
+                        implicitWidth: Kirigami.Units.iconSizes.smallMedium
+                        implicitHeight: implicitWidth
+                        isMask: true
+                        color: Kirigami.Theme.textColor
+                    }
+                    ColumnLayout {
                         Layout.fillWidth: true
-                        Kirigami.Heading {
-                            width: parent.width
-                            level: 3
-                            text: name
-                            wrapMode: Text.WordWrap
-                        }
+                        spacing: 0
+                        PlasmaComponents.Label { text: modelData.name }
                         PlasmaExtras.DescriptiveLabel {
-                            width: parent.width
-                            text: desc
+                            Layout.fillWidth: true
+                            text: modelData.desc
                             wrapMode: Text.WordWrap
-                            elide: Text.ElideRight
                         }
+                    }
+                    PlasmaComponents.Switch {
+                        visible: !parent.reboot
+                        enabled: !vantageMgr.busy
+                        checked: info[modelData.param] === "1"
+                        checkable: false
+                        Accessible.name: modelData.name
+                        QQC.ToolTip.visible: hovered
+                        QQC.ToolTip.text: modelData.tip
+                        onClicked: vantageMgr.change(modelData.param, checked ? 0 : 1, !!modelData.reboot)
                     }
                     PlasmaComponents.Button {
-                        visible: controlType === "toggle"
-                        enabled: value === 0 || value === 1
-                        checkable: false
-                        contentItem: PlasmaComponents.Label {
-                            font.bold: true
-                            color: {
-                                if (needsReboot) return Kirigami.Theme.neutralTextColor
-                                if (busy) return Kirigami.Theme.visitedLinkColor
-                                if (value === 0) return Kirigami.Theme.negativeTextColor
-                                if (value === 1) return Kirigami.Theme.positiveTextColor
-                                return Kirigami.Theme.disabledTextColor
-                            }
-                            text: {
-                                if (needsReboot) return i18n("REBOOT")
-                                if (busy) return i18n("PENDING")
-                                if (value === 0) return i18n("INACTIVE")
-                                if (value === 1) return i18n("ACTIVE")
-                                return i18n("N/A")
-                            }
-                        }
-                        onPressed: {
-                            if (!needsReboot && !busy) {
-                                busy = true
-                                tooltip.hide()
-                                vantageMgr.toggleParam(module, param, 1-value)
-                            }
-                            else if (needsReboot && root.expanded) rebootDialog.open()
-                        }
-                        HoverHandler { cursorShape: Qt.PointingHandCursor }
-                    }
-                    PlasmaComponents.ComboBox {
-                        visible: controlType === "chargeMode"
-                        enabled: !busy && value >= 0 && value <= 2
-                        model: [i18n("Fast"), i18n("Standard"), i18n("Long life")]
-                        currentIndex: value
-                        onActivated: index => {
-                            if (!busy && index !== value) {
-                                busy = true
-                                tooltip.hide()
-                                vantageMgr.toggleParam(module, param, index)
-                            }
-                        }
-                        HoverHandler { cursorShape: Qt.PointingHandCursor }
-                    }
-                }
-
-                HoverHandler { cursorShape: Qt.WhatsThisCursor }
-
-                PlasmaComponents.ToolTip {
-                    id: tooltip
-                    text: tip
-                }
-
-                Notification {
-                    id: notif
-                    property var rebootAction: NotificationAction {
-                        label: i18n("Reboot now")
-                        onActivated: vantageMgr.reboot()
-                    }
-                    componentName: "plasma_workspace"
-                    eventId: "notification"
-                    title: i18n("PlasmaVanced")
-                    text: {
-                        if (controlType === "chargeMode") {
-                            const modes = [i18n("fast"), i18n("standard"), i18n("long life")]
-                            return "<b>" + name + i18n("</b> is now set to <b>") + modes[value] + "</b>."
-                        }
-                        let nValue = reboot ? 1-value : value
-                        let pValue = nValue === 0 ? i18n("disabled") : i18n("enabled")
-                        return reboot ? "<b>" + name + i18n("</b> will be <b>") + pValue + i18n("</b> after the next reboot.") : "<b>" + name + i18n("</b> is now <b>") + pValue + "</b>."
-                    }
-                    iconName: "computer-laptop"
-                    actions: reboot ? rebootAction : []
-                }
-
-                Connections {
-                    target: vantageMgr
-
-                    function onReady(rparam, success) {
-                        if (rparam === param && success) {
-                            notif.sendEvent()
-                            if (reboot) {
-                                needsReboot = true
-                                if (root.expanded) rebootDialog.open()
-                            }
-                        }
+                        visible: parent.reboot
+                        text: i18n("REBOOT")
+                        onClicked: rebootDialog.open()
                     }
                 }
             }
         }
+    }
+
+    Notification {
+        id: notif
+        property var restartAction: NotificationAction {
+            label: i18n("Reboot now")
+            onActivated: vantageMgr.reboot()
+        }
+        componentName: "plasma_workspace"
+        eventId: "notification"
+        title: "PlasmaVantage"
+        iconName: "computer-laptop"
+    }
+
+    Connections {
+        target: vantageMgr
+        function onChanged(label, value, restart) {
+            notif.text = restart ? i18n("%1 will be %2 after restart.", label, value) : i18n("%1 · %2", label, value)
+            notif.actions = restart ? [notif.restartAction] : []
+            notif.sendEvent()
+        }
+        function onRequestRestart() { if (root.expanded) rebootDialog.open() }
     }
 
     Kirigami.PromptDialog {
@@ -164,8 +291,6 @@ PlasmaExtras.Representation {
         title: i18n("Reboot required")
         subtitle: i18n("The system needs to be restarted for this setting to take effect, do you want to reboot now?")
         standardButtons: Kirigami.Dialog.Ok | Kirigami.Dialog.Cancel
-
         onAccepted: vantageMgr.reboot()
     }
-
 }

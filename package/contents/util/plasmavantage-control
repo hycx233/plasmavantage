@@ -1,0 +1,130 @@
+#!/usr/bin/bash
+# Runs as the desktop user. Only the two restricted helpers can run unattended.
+set -eu
+ideapad=/sys/bus/platform/drivers/ideapad_acpi/VPC2004:00
+legion=/sys/bus/platform/drivers/legion/legion
+[[ -d $legion ]] || legion=/sys/bus/platform/drivers/legion/PNP0C09:00
+extra=/sys/kernel/thinkbook21vg_profile/mode
+profile_helper=/usr/lib/plasmavantage/plasmavantage-profile
+charge_helper=/usr/lib/plasmavantage/plasmavantage-helper
+ac=/sys/class/power_supply/ADP1/online
+platform=/sys/firmware/acpi/platform_profile
+od=/sys/devices/platform/INTC10D4:00
+charge=
+for file in /sys/class/power_supply/*/charge_types; do
+    if [[ -r $file ]]; then charge=$file; break; fi
+done
+
+kde() {
+    busctl --user --timeout=4s call org.kde.Solid.PowerManagement \
+        /org/kde/Solid/PowerManagement/Actions/PowerProfile \
+        org.kde.Solid.PowerManagement.Actions.PowerProfile "$@"
+}
+
+field() {
+    local value
+    if [[ -r $2 ]] && IFS= read -r value < "$2"; then
+        printf '%s=%s\n' "$1" "$value"
+    fi
+}
+
+snapshot() {
+    local path sensor name profile
+    for name in fn_lock usb_charging conservation_mode; do
+        field "$name" "$ideapad/$name"
+    done
+    for name in winkey touchpad rapidcharge overdrive gsync; do
+        field "$name" "$legion/$name"
+    done
+    if [[ -n $charge ]]; then field charge_types "$charge"; fi
+    field capacity /sys/class/power_supply/BAT0/capacity
+    field status /sys/class/power_supply/BAT0/status
+    field online "$ac"
+    field adapter /sys/bus/platform/devices/INTC10D8:00/dptf_power/adapter_rating_mw
+    if [[ -r $platform ]] && profile=$(kde currentProfile); then
+        printf 'profile=%s\n' "${profile:3:-1}"
+        if profile=$(kde configuredProfile); then printf 'configured=%s\n' "${profile:3:-1}"; fi
+        if profile=$(kde profileChoices); then printf 'choices=%s\n' "$profile"; fi
+    fi
+    if [[ -x $profile_helper && -r $extra ]]; then
+        field mode "$extra"
+    fi
+    path=/sys/class/powercap/intel-rapl-mmio:0
+    field pl1 "$path/constraint_0_power_limit_uw"
+    field pl2 "$path/constraint_1_power_limit_uw"
+    field offset /sys/bus/pci/devices/0000:00:04.0/tcc_offset_degree_celsius
+    for sensor in /sys/class/hwmon/hwmon*; do
+        [[ -r $sensor/name ]] || continue
+        case $(< "$sensor/name") in
+            coretemp)
+                field temp "$sensor/temp1_input"
+                field critical "$sensor/temp1_crit" ;;
+            thinkbook21vg) field fan "$sensor/fan1_input" ;;
+        esac
+    done
+    if [[ -r /sys/class/dmi/id/product_name && $(< /sys/class/dmi/id/product_name) == 21VG ]]; then
+        field geek "$od/odvp18"
+        path=/sys/class/powercap/intel-rapl:1
+        if [[ -r $path/name && $(< "$path/name") == psys ]]; then
+            field energy "$path/energy_uj"
+            field range "$path/max_energy_range_uj"
+            field uptime /proc/uptime
+        fi
+    fi
+}
+
+set_profile() {
+    local target=$1 old current=off
+    case $target in
+        performance|power-saver|balanced|apm|aqm) ;;
+        *) return 2 ;;
+    esac
+    if [[ -r $extra && -r $od/odvp18 && $(< "$od/odvp18") != 0 ]]; then return 1; fi
+    if [[ -r $extra ]]; then IFS= read -r current < "$extra"; fi
+    case $target in
+        apm|aqm)
+            [[ -x $profile_helper && -r $extra && $(< "$ac") == 1 ]] || return 1
+            old=$(kde currentProfile)
+            old=${old:3:-1}
+            if [[ $old != balanced ]]; then kde setProfile s balanced; fi
+            # Only roll back our own move to balanced, never a newer KDE choice.
+            if [[ $(< "$platform") == balanced ]] && pkexec "$profile_helper" "$target" &&
+                    [[ $(< "$extra") == "$target" ]]; then
+                return 0
+            fi
+            if [[ $old != balanced && $(< "$ac") == 1 && $(< "$platform") == balanced ]]; then
+                kde setProfile s "$old"
+            fi
+            return 1 ;;
+        *)
+            if [[ $current != off ]]; then pkexec "$profile_helper" off; fi
+            kde setProfile s "$target" ;;
+    esac
+}
+
+write_control() {
+    local file=$1 value=$2
+    [[ -f $file ]] || return 1
+    if [[ -w $file ]]; then
+        printf '%s\n' "$value" > "$file"
+    else
+        printf '%s\n' "$value" | pkexec /usr/bin/tee "$file" >/dev/null
+    fi
+}
+
+case "${1-}" in
+    read) snapshot ;;
+    profile) set_profile "$2" ;;
+    charge_types)
+        case $2 in Fast|Standard|Long_Life) ;; *) exit 2 ;; esac
+        if [[ -x $charge_helper ]]; then
+            pkexec "$charge_helper" set-charge-mode "$2"
+        else
+            write_control "$charge" "$2"
+        fi ;;
+    fn_lock|usb_charging|conservation_mode)
+        [[ $2 == 0 || $2 == 1 ]] && write_control "$ideapad/$1" "$2" ;;
+    winkey|touchpad|rapidcharge|overdrive|gsync)
+        [[ $2 == 0 || $2 == 1 ]] && write_control "$legion/$1" "$2" ;;
+    *) exit 2 ;;
+esac

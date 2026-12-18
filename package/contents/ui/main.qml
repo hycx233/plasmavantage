@@ -8,7 +8,6 @@ import org.kde.plasma.core as PlasmaCore
 PlasmoidItem {
     id: root
 
-    property var vantageModel: ListModel {}
     VantageManager { id: vantageMgr }
 
     compactRepresentation: CompactRepresentation {}
@@ -20,14 +19,5 @@ PlasmoidItem {
     Plasmoid.icon: Qt.resolvedUrl("../../assets/plasmoid.svg")
     Plasmoid.status: PlasmaCore.Types.ActiveStatus
 
-    //toolTipMainText: "PlasmaVantage"
-    //toolTipSubText: "Take full control of your Lenovo laptop"
-
-    Component.onCompleted: {
-        vantageMgr.initialize()
-    }
-
-    onExpandedChanged: {
-        if (root.expanded) vantageMgr.updateModel()
-    }
+    onExpandedChanged: if (root.expanded) vantageMgr.refresh()
 }

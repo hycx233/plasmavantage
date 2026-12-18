@@ -18,80 +18,108 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 #: ../contents/ui/FullRepresentation.qml
-msgid "REBOOT"
-msgstr "重启"
+msgid "Performance and cooling"
+msgstr "性能与散热"
 
 #: ../contents/ui/FullRepresentation.qml
-msgid "PENDING"
-msgstr "待处理"
+msgid "System default"
+msgstr "跟随系统"
 
 #: ../contents/ui/FullRepresentation.qml
-msgid "INACTIVE"
-msgstr "未激活"
+msgid "Restore default"
+msgstr "恢复自动"
 
 #: ../contents/ui/FullRepresentation.qml
-msgid "ACTIVE"
-msgstr "已激活"
+msgid "Power saver"
+msgstr "节能"
 
 #: ../contents/ui/FullRepresentation.qml
-msgid "N/A"
-msgstr "N/A"
+msgid "Balanced"
+msgstr "平衡"
 
 #: ../contents/ui/FullRepresentation.qml
+msgid "Performance"
+msgstr "性能"
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "Quiet · AQM"
+msgstr "安静 · AQM"
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "Boost · APM"
+msgstr "增强 · APM"
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "KDE uses Balanced. Unplugging clears this preset."
+msgstr "KDE 显示平衡档，拔电后退出扩展档。"
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "Fan"
+msgstr "风扇"
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "Battery and power"
+msgstr "电池与供电"
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "Full"
+msgstr "已充满"
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "Charging"
+msgstr "充电中"
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "Not charging"
+msgstr "已停充"
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "Discharging"
+msgstr "放电中"
+
+#: ../contents/ui/FullRepresentation.qml ../contents/ui/VantageManager.qml
 msgid "Fast"
 msgstr "快速"
 
-#: ../contents/ui/FullRepresentation.qml
+#: ../contents/ui/FullRepresentation.qml ../contents/ui/VantageManager.qml
 msgid "Standard"
 msgstr "标准"
 
-#: ../contents/ui/FullRepresentation.qml
+#: ../contents/ui/FullRepresentation.qml ../contents/ui/VantageManager.qml
 msgid "Long life"
 msgstr "电池养护"
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "Fast charges as quickly as the firmware permits. Standard uses normal charging. Long life limits the maximum charge level to extend battery lifespan."
+msgstr "快速模式以固件允许的最高速度充电；标准模式正常充电；电池养护模式会限制最高充电水平，以延长电池寿命。"
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "AC rating"
+msgstr "适配器额定"
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "System power"
+msgstr "整机功耗"
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "Device controls"
+msgstr "设备功能"
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "REBOOT"
+msgstr "重启"
 
 #: ../contents/ui/FullRepresentation.qml
 msgid "Reboot now"
 msgstr "立即重启"
 
 #: ../contents/ui/FullRepresentation.qml
-msgid "PlasmaVanced"
-msgstr "PlasmaVanced"
+msgid "%1 will be %2 after restart."
+msgstr "%1 将在重启后%2。"
 
 #: ../contents/ui/FullRepresentation.qml
-msgid "fast"
-msgstr "快速"
-
-#: ../contents/ui/FullRepresentation.qml
-msgid "standard"
-msgstr "标准"
-
-#: ../contents/ui/FullRepresentation.qml
-msgid "long life"
-msgstr "电池养护"
-
-#: ../contents/ui/FullRepresentation.qml
-msgid "</b> is now set to <b>"
-msgstr "</b> 当前设为 <b>"
-
-#: ../contents/ui/FullRepresentation.qml
-msgid "disabled"
-msgstr "禁用"
-
-#: ../contents/ui/FullRepresentation.qml
-msgid "enabled"
-msgstr "启用"
-
-#: ../contents/ui/FullRepresentation.qml
-msgid "</b> will be <b>"
-msgstr "</b> 将在下次重启后变为 <b>"
-
-#: ../contents/ui/FullRepresentation.qml
-msgid "</b> after the next reboot."
-msgstr "</b>。"
-
-#: ../contents/ui/FullRepresentation.qml
-msgid "</b> is now <b>"
-msgstr "</b> 现在是 <b>"
+msgid "%1 · %2"
+msgstr "%1 · %2"
 
 #: ../contents/ui/FullRepresentation.qml
 msgid "Reboot required"
@@ -171,7 +199,7 @@ msgstr "保持 USB 端口始终通电"
 
 #: ../contents/ui/VantageManager.qml
 msgid "Keeps the USB ports powered on even if the laptop is suspended."
-msgstr "即使笔记本关机，USB 也保持通电。"
+msgstr "即使笔记本处于睡眠状态，也为 USB 端口供电。"
 
 #: ../contents/ui/VantageManager.qml
 msgid "Display Overdrive"
@@ -208,13 +236,21 @@ msgstr ""
 "更改需要重启才能生效。"
 
 #: ../contents/ui/VantageManager.qml
+msgid "The change could not be confirmed. Check the current setting."
+msgstr "未能确认更改，请检查当前设置。"
+
+#: ../contents/ui/VantageManager.qml
 msgid "Battery charging mode"
 msgstr "电池充电模式"
 
 #: ../contents/ui/VantageManager.qml
-msgid "Select fast, standard, or battery-preserving charging"
-msgstr "选择快速、标准或电池养护充电"
+msgid "enabled"
+msgstr "启用"
 
 #: ../contents/ui/VantageManager.qml
-msgid "Fast charges as quickly as the firmware permits. Standard uses normal charging. Long life limits the maximum charge level to extend battery lifespan."
-msgstr "快速模式以固件允许的最高速度充电；标准模式正常充电；电池养护模式会限制最高充电水平，以延长电池寿命。"
+msgid "disabled"
+msgstr "禁用"
+
+#: ../contents/ui/VantageManager.qml
+msgid "Could not read device status."
+msgstr "读取设备状态失败。"

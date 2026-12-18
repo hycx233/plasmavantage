@@ -18,35 +18,95 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 #: ../contents/ui/FullRepresentation.qml
-msgid "REBOOT"
+msgid "Performance and cooling"
 msgstr ""
 
 #: ../contents/ui/FullRepresentation.qml
-msgid "PENDING"
+msgid "System default"
 msgstr ""
 
 #: ../contents/ui/FullRepresentation.qml
-msgid "INACTIVE"
+msgid "Restore default"
 msgstr ""
 
 #: ../contents/ui/FullRepresentation.qml
-msgid "ACTIVE"
+msgid "Power saver"
 msgstr ""
 
 #: ../contents/ui/FullRepresentation.qml
-msgid "N/A"
+msgid "Balanced"
 msgstr ""
 
 #: ../contents/ui/FullRepresentation.qml
+msgid "Performance"
+msgstr ""
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "Quiet · AQM"
+msgstr ""
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "Boost · APM"
+msgstr ""
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "KDE uses Balanced. Unplugging clears this preset."
+msgstr ""
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "Fan"
+msgstr ""
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "Battery and power"
+msgstr ""
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "Full"
+msgstr ""
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "Charging"
+msgstr ""
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "Not charging"
+msgstr ""
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "Discharging"
+msgstr ""
+
+#: ../contents/ui/FullRepresentation.qml ../contents/ui/VantageManager.qml
 msgid "Fast"
 msgstr ""
 
-#: ../contents/ui/FullRepresentation.qml
+#: ../contents/ui/FullRepresentation.qml ../contents/ui/VantageManager.qml
 msgid "Standard"
 msgstr ""
 
-#: ../contents/ui/FullRepresentation.qml
+#: ../contents/ui/FullRepresentation.qml ../contents/ui/VantageManager.qml
 msgid "Long life"
+msgstr ""
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "Fast charges as quickly as the firmware permits. Standard uses normal charging. Long life limits the maximum charge level to extend battery lifespan."
+msgstr ""
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "AC rating"
+msgstr ""
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "System power"
+msgstr ""
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "Device controls"
+msgstr ""
+
+#: ../contents/ui/FullRepresentation.qml
+msgid "REBOOT"
 msgstr ""
 
 #: ../contents/ui/FullRepresentation.qml
@@ -54,43 +114,11 @@ msgid "Reboot now"
 msgstr ""
 
 #: ../contents/ui/FullRepresentation.qml
-msgid "PlasmaVanced"
+msgid "%1 will be %2 after restart."
 msgstr ""
 
 #: ../contents/ui/FullRepresentation.qml
-msgid "fast"
-msgstr ""
-
-#: ../contents/ui/FullRepresentation.qml
-msgid "standard"
-msgstr ""
-
-#: ../contents/ui/FullRepresentation.qml
-msgid "long life"
-msgstr ""
-
-#: ../contents/ui/FullRepresentation.qml
-msgid "</b> is now set to <b>"
-msgstr ""
-
-#: ../contents/ui/FullRepresentation.qml
-msgid "disabled"
-msgstr ""
-
-#: ../contents/ui/FullRepresentation.qml
-msgid "enabled"
-msgstr ""
-
-#: ../contents/ui/FullRepresentation.qml
-msgid "</b> will be <b>"
-msgstr ""
-
-#: ../contents/ui/FullRepresentation.qml
-msgid "</b> after the next reboot."
-msgstr ""
-
-#: ../contents/ui/FullRepresentation.qml
-msgid "</b> is now <b>"
+msgid "%1 · %2"
 msgstr ""
 
 #: ../contents/ui/FullRepresentation.qml
@@ -203,13 +231,21 @@ msgid ""
 msgstr ""
 
 #: ../contents/ui/VantageManager.qml
+msgid "The change could not be confirmed. Check the current setting."
+msgstr ""
+
+#: ../contents/ui/VantageManager.qml
 msgid "Battery charging mode"
 msgstr ""
 
 #: ../contents/ui/VantageManager.qml
-msgid "Select fast, standard, or battery-preserving charging"
+msgid "enabled"
 msgstr ""
 
 #: ../contents/ui/VantageManager.qml
-msgid "Fast charges as quickly as the firmware permits. Standard uses normal charging. Long life limits the maximum charge level to extend battery lifespan."
+msgid "disabled"
+msgstr ""
+
+#: ../contents/ui/VantageManager.qml
+msgid "Could not read device status."
 msgstr ""
